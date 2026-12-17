@@ -80,6 +80,8 @@ form{margin-top:2rem;display:grid;gap:1.35rem;max-width:40rem}
 .wants input{width:1.35rem;height:1.35rem;accent-color:var(--yellow);flex:none;margin:0}
 .trap{position:absolute;left:-9999px}
 form .btn{justify-self:start}
+#status{font-weight:700}
+#status:empty{display:none}
 #done{margin-top:2rem;background:#fff;color:var(--navy);border-radius:.5rem;padding:1.5rem;max-width:40rem}
 #done p{margin-top:.5rem}
 [hidden]{display:none!important}
@@ -180,11 +182,10 @@ footer{padding:1.75rem 0;font-size:.9375rem;color:var(--soft)}
     <h2>Request your free diagnostic</h2>
     <p>Fill this in and I’ll reply by email.</p>
 
-    <form id="request" method="POST" action="https://formsubmit.co/fb37b1540817d5d1b421055da432aacb">
-      <input type="hidden" name="_subject" value="New tutoring request">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="https://soa-tutoring.vercel.app/?sent=1#form">
+    <form id="request" method="POST" action="https://api.web3forms.com/submit">
+      <input type="hidden" name="access_key" value="2128bc08-0b71-452a-8525-ff024403d709">
+      <input type="hidden" name="subject" value="New tutoring request">
+      <input type="hidden" name="from_name" value="Actuary Made Easy">
       <input type="hidden" name="wants" id="wants" value="">
       <div class="pair">
         <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
@@ -207,8 +208,9 @@ footer{padding:1.75rem 0;font-size:.9375rem;color:var(--soft)}
         <label><input type="checkbox" value="Mock exam">Details about mock exams</label>
       </fieldset>
       <div class="field"><label for="message">What are you finding hard? <small>(optional)</small></label><textarea id="message" name="message"></textarea></div>
-      <div class="trap" aria-hidden="true"><input name="_honey" tabindex="-1" autocomplete="off"></div>
+      <div class="trap" aria-hidden="true"><input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit">Send my request</button>
+      <p id="status" role="alert"></p>
     </form>
 
     <div id="done" tabindex="-1" hidden>
@@ -233,19 +235,27 @@ picks.forEach(p => p.addEventListener('change', () => { exam.value = p.value; se
 exam.addEventListener('change', () => { picks.forEach(p => p.checked = p.value === exam.value); setCta(exam.value); });
 
 const btn = form.querySelector('button');
-form.addEventListener('submit', () => {
-  $('wants').value = [...form.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value).join(', ') || 'Not chosen';
-  form.elements._subject.value = `New request: Exam ${exam.value}`;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  $('wants').value = [...form.querySelectorAll('.wants input:checked')].map(c => c.value).join(', ') || 'Not chosen';
+  form.elements.subject.value = `New request: Exam ${exam.value}`;
+  $('status').textContent = '';
   btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const r = await fetch(form.action, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    const j = await r.json();
+    if (!r.ok || !j.success) throw new Error(j.message);
+    form.hidden = true; $('done').hidden = false; $('done').focus();
+  } catch (err) {
+    console.error('Form not sent:', err.message);
+    $('status').textContent = 'Your request wasn’t sent. Wait a minute, then press “Send my request” again.';
+  }
+  btn.disabled = false; btn.textContent = 'Send my request';
 });
-/* Make the button usable again if someone comes back with the browser's Back button */
-addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'Send my request'; });
-
-/* FormSubmit returns people here after their request is sent */
-if (new URLSearchParams(location.search).has('sent')) {
-  form.hidden = true; $('done').hidden = false; $('done').focus();
-  history.replaceState(null, '', location.pathname + '#form');
-}
 </script>
 </body>
 </html>
