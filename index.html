@@ -80,8 +80,6 @@ form{margin-top:2rem;display:grid;gap:1.35rem;max-width:40rem}
 .wants input{width:1.35rem;height:1.35rem;accent-color:var(--yellow);flex:none;margin:0}
 .trap{position:absolute;left:-9999px}
 form .btn{justify-self:start}
-#status{font-weight:700;max-width:40rem}
-#status:empty{display:none}
 #done{margin-top:2rem;background:#fff;color:var(--navy);border-radius:.5rem;padding:1.5rem;max-width:40rem}
 #done p{margin-top:.5rem}
 [hidden]{display:none!important}
@@ -182,7 +180,12 @@ footer{padding:1.75rem 0;font-size:.9375rem;color:var(--soft)}
     <h2>Request your free diagnostic</h2>
     <p>Fill this in and I’ll reply by email.</p>
 
-    <form id="request">
+    <form id="request" method="POST" action="https://formsubmit.co/fb37b1540817d5d1b421055da432aacb">
+      <input type="hidden" name="_subject" value="New tutoring request">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://soa-tutoring.vercel.app/?sent=1#form">
+      <input type="hidden" name="wants" id="wants" value="">
       <div class="pair">
         <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
         <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
@@ -198,20 +201,19 @@ footer{padding:1.75rem 0;font-size:.9375rem;color:var(--soft)}
       </div>
       <fieldset class="wants">
         <legend>I’d like</legend>
-        <label><input type="checkbox" name="wants" value="Free diagnostic" checked>Free diagnostic</label>
-        <label><input type="checkbox" name="wants" value="Free consultation" checked>Free consultation</label>
-        <label><input type="checkbox" name="wants" value="Tutoring">Details about tutoring</label>
-        <label><input type="checkbox" name="wants" value="Mock exam">Details about mock exams</label>
+        <label><input type="checkbox" value="Free diagnostic" checked>Free diagnostic</label>
+        <label><input type="checkbox" value="Free consultation" checked>Free consultation</label>
+        <label><input type="checkbox" value="Tutoring">Details about tutoring</label>
+        <label><input type="checkbox" value="Mock exam">Details about mock exams</label>
       </fieldset>
       <div class="field"><label for="message">What are you finding hard? <small>(optional)</small></label><textarea id="message" name="message"></textarea></div>
       <div class="trap" aria-hidden="true"><input name="_honey" tabindex="-1" autocomplete="off"></div>
       <button class="btn" type="submit">Send my request</button>
-      <p id="status" role="alert"></p>
     </form>
 
     <div id="done" tabindex="-1" hidden>
       <h3 id="doneTitle">Request sent</h3>
-      <p id="doneText"></p>
+      <p id="doneText">Thanks. I’ll reply to you by email. If you don’t see it, check your spam folder.</p>
     </div>
   </div>
 </div>
@@ -219,9 +221,6 @@ footer{padding:1.75rem 0;font-size:.9375rem;color:var(--soft)}
 <footer><div class="wrap">Independent tutoring. Not affiliated with or endorsed by the Society of Actuaries.</div></footer>
 
 <script>
-/* FormSubmit code: requests from the form go to the inbox linked to it. */
-const FORM_CODE = "fb37b1540817d5d1b421055da432aacb";
-
 const $ = id => document.getElementById(id);
 const exam = $('exam'), cta = $('cta'), form = $('request');
 const picks = [...document.querySelectorAll('input[name=pick]')];
@@ -233,33 +232,19 @@ function setCta(v){
 picks.forEach(p => p.addEventListener('change', () => { exam.value = p.value; setCta(p.value); }));
 exam.addEventListener('change', () => { picks.forEach(p => p.checked = p.value === exam.value); setCta(exam.value); });
 
-form.addEventListener('submit', async e => {
-  e.preventDefault();
-  const btn = form.querySelector('button'), d = new FormData(form);
-  const data = {
-    Name: d.get('name'), email: d.get('email'), Exam: d.get('exam'),
-    'Exam month': d.get('exam_month') || '-', Wants: d.getAll('wants').join(', ') || '-',
-    Message: d.get('message') || '-', _honey: d.get('_honey'),
-    _subject: `New request: Exam ${d.get('exam')}`, _template: 'table', _captcha: 'false'
-  };
-  $('status').textContent = '';
-  if (!FORM_CODE) return finish('Preview only', 'The form works, but nothing was sent because the FormSubmit code hasn’t been added yet.');
+const btn = form.querySelector('button');
+form.addEventListener('submit', () => {
+  $('wants').value = [...form.querySelectorAll('input[type=checkbox]:checked')].map(c => c.value).join(', ') || 'Not chosen';
+  form.elements._subject.value = `New request: Exam ${exam.value}`;
   btn.disabled = true; btn.textContent = 'Sending…';
-  try {
-    const r = await fetch('https://formsubmit.co/ajax/' + FORM_CODE, {
-      method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify(data)
-    });
-    const j = await r.json();
-    if (!r.ok || String(j.success) !== 'true') throw 0;
-    finish('Request sent', `Thanks, ${data.Name}. I’ll reply to ${data.email}. If you don’t see my email, check your spam folder.`);
-  } catch {
-    $('status').textContent = 'Your request wasn’t sent. Check your connection and press “Send my request” again.';
-    btn.disabled = false; btn.textContent = 'Send my request';
-  }
 });
-function finish(title, text){
-  $('doneTitle').textContent = title; $('doneText').textContent = text;
+/* Make the button usable again if someone comes back with the browser's Back button */
+addEventListener('pageshow', () => { btn.disabled = false; btn.textContent = 'Send my request'; });
+
+/* FormSubmit returns people here after their request is sent */
+if (new URLSearchParams(location.search).has('sent')) {
   form.hidden = true; $('done').hidden = false; $('done').focus();
+  history.replaceState(null, '', location.pathname + '#form');
 }
 </script>
 </body>
