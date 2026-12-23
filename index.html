@@ -46,7 +46,9 @@ a{color:inherit}
 .bar nav{display:flex;gap:1.25rem}
 .bar nav a{text-decoration:none;font-weight:500;color:var(--pale)}
 .bar nav a:hover{color:#fff}
-.bar .btn{padding:.55rem .95rem;font-size:.95rem}
+.bar .btn{padding:.55rem .95rem;font-size:.95rem;white-space:nowrap}
+.bar .mark span,.bar nav a{white-space:nowrap}
+@media(max-width:62rem){.bar .mark span{display:none}}
 .social{display:flex;gap:.5rem}
 .social a{display:grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:50%;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
 .social a:hover{border-color:var(--yellow);color:var(--yellow)}
@@ -227,7 +229,7 @@ footer .follow{display:flex;align-items:center;gap:.75rem;color:var(--navy);font
 <section id="about">
   <div class="wrap about">
     <h2>About me and my students</h2>
-    <p style="margin-top:1.25rem">I’m Ragnar, a certified actuary. I work on reserving, pricing and IFRS 17, so I use a lot of this material in my job.</p>
+    <p style="margin-top:1.25rem">I’m Ragnar, a certified actuary. Day to day, I work as a pricing actuary at a health insurance company in California, so I use a lot of this material in my job.</p>
     <p>I’ve tutored since 2021 and supported more than 100 candidates across all seven exams. Many of them knew the formulas but couldn’t tell when to use them. That’s the part we work on.</p>
   </div>
 </section>
@@ -277,8 +279,8 @@ footer .follow{display:flex;align-items:center;gap:.75rem;color:var(--navy);font
       <p>Live on Google Meet. We work through exam-style practice questions together in real time, and you try each step yourself, so you can stop me whenever something isn’t clear.</p></details>
     <details><summary>How long is a session?</summary>
       <p>Usually one to two hours. We decide together based on how much time you have before your exam.</p></details>
-    <details><summary>I’m in a different time zone. Can we still find a time?</summary>
-      <p>Yes. Most of my students are in the US (Eastern, Central, Mountain and Pacific time), and we pick a time that works for you.</p></details>
+    <details><summary>Where are you based? Can you teach me from another country?</summary>
+      <p>I’m based in the US, but I teach students all over the world. Sessions are online, so we just pick a time that works in your time zone.</p></details>
     <details><summary>What happens in the free diagnostic?</summary>
       <p>You answer exam-style questions for your exam. Your result shows which topics you’re ready on and which ones need work, and we go through it together in the free consultation.</p></details>
     <details><summary>Do I have to sign up for tutoring after the consultation?</summary>
