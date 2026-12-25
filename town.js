@@ -395,12 +395,13 @@ function start() {
     scroll = film.classList.contains('flat') ? 1 : clamp(-(r.top - 60) / Math.max(1, room));
     beats.forEach(b => b.classList.toggle('on', scroll >= +b.dataset.from && scroll < +b.dataset.to));
   }
-  let last = 0, raf = 0, seen = true, paused = false, slow = 0;
+  let last = 0, raf = 0, seen = true, paused = false, slow = 0, tick = 0;
   function draw() { renderer.render(scene, camera); }
   function frame(ms) {
     raf = 0; const real = (ms - last) / 1000 || 0; last = ms;
-    /* if this computer struggles, draw fewer pixels, then freeze the shadows */
-    if (real > .027 && real < .3) { if (++slow > 50) { slow = 0; if (ratio > 1) { ratio = Math.max(1, ratio * .7); size(); } else renderer.shadowMap.autoUpdate = false; } } else if (slow) slow -= .5;
+    /* if this device struggles (under about 23 frames a second), draw fewer pixels, then refresh shadows less often */
+    if (real > .043 && real < .3) { if (++slow > 50) { slow = 0; if (ratio > 1) { ratio = Math.max(1, ratio * .7); size(); } else renderer.shadowMap.autoUpdate = false; } } else if (slow) slow -= .5;
+    if (!renderer.shadowMap.autoUpdate) renderer.shadowMap.needsUpdate = ++tick % 3 === 0;
     step(Math.min(.05, real)); draw(); wake();
   }
   function wake() { if (!raf && seen && !paused && !still) raf = requestAnimationFrame(frame); }
