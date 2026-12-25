@@ -239,6 +239,23 @@ function start() {
   const sheet = add(new T.PlaneGeometry(x1 - x0 + 3, EDGE * 2 - 2).rotateX(-Math.PI / 2), sheetMat, false);
   { const p = sheet.geometry.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, .16 + predict((p.getX(k) + (x0 + x1) / 2 - x0) / (x1 - x0))); p.needsUpdate = true; sheet.geometry.computeVertexNormals(); sheet.position.x = (x0 + x1) / 2; }
 
+  /* ---------- New Year fireworks, only while the offer is on ---------- */
+  const BURSTS = small ? 3 : 4, SPARKS = 46, fire = many(new T.SphereGeometry(1, 8, 6), new T.MeshBasicMaterial({color: 0xffffff}), BURSTS * SPARKS, false);
+  const spark = Array.from({length: SPARKS}, (_, k) => { const y = 1 - 2 * (k + .5) / SPARKS, r = Math.sqrt(1 - y * y), a = k * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
+  for (let i = 0; i < BURSTS * SPARKS; i++) fire.setColorAt(i, col(i % SPARKS % 4 ? 0xFFC02E : NAVY));
+  function fireworks() {
+    const on = Date.now() < (window.promoEnds || 0) ? (mode === 'FAM' ? 1 : mode === 'P' ? 1 - smooth(.2, .3, p) : 0) : 0; fire.visible = on > 0; if (!on) return;
+    for (let b = 0; b < BURSTS; b++) {
+      const q = clock / 3.6 + b / BURSTS, turn = Math.floor(q), f = q - turn, R = n => { const v = Math.sin((turn * 7.3 + b * 3.1 + n) * 127.1) * 43758.5; return v - Math.floor(v); };
+      const night = mode === 'FAM', X = night ? mix(-14, 18, R(1)) : mix(1, 13, R(1)), Y = night ? mix(22, 25, R(2)) : mix(5.2, 6.8, R(2)), Z = night ? -6 : mix(3, 10, R(3)), big = night ? 1.5 : .62, up = clamp(f / .28), out = clamp((f - .28) / .72);
+      for (let k = 0; k < SPARKS; k++) {
+        const d = spark[k], w = out ? (1 - (1 - out) ** 3) * mix(2.4, 3.4, R(4)) * (night ? 1.1 : .5) : 0, size = big * (out ? .13 * (1 - out ** 2) : k < 3 ? .11 : 0) * on;
+        put(fire, b * SPARKS + k, X + d[0] * w, out ? Y + d[1] * w - out * out * (night ? 1.6 : .7) : mix(1, Y, 1 - (1 - up) ** 2) - k * .35, Z + d[2] * w, 0, Math.max(size, .0001));
+      }
+    }
+    fire.instanceMatrix.needsUpdate = true;
+  }
+
   /* ---------- small labels that follow something in the town ---------- */
   const tags = Array.from({length: 3}, () => $('tags').appendChild(document.createElement('span')));
   const NEWS = ['Car bump', 'Burst pipe', 'Broken arm', 'Kitchen fire', 'Stolen bike', 'Cracked windscreen', 'Slipped on ice', 'Fallen tree', 'Lost suitcase'];
@@ -360,7 +377,7 @@ function start() {
     tmp.copy(eye).sub(look); const far = Math.max(1, phone.matches ? .95 * H / W : 1.65 * H / W);
     tmp.multiplyScalar(mix(1, far, smooth(.1, .5, p))); tmp.applyAxisAngle(o.up, -sx * .16 + Math.sin(clock * .12) * .05); tmp.y += sy * 1.6;
     camera.position.copy(look).add(tmp); camera.lookAt(look); aim();
-    label();
+    label(); fireworks();
   }
 
   /* ---------- labels ---------- */
@@ -391,8 +408,8 @@ function start() {
   }
   const beats = [...document.querySelectorAll('.beat')];
   function read() {
-    const r = run.getBoundingClientRect(), room = r.height - innerHeight + 60;
-    scroll = film.classList.contains('flat') ? 1 : clamp(-(r.top - 60) / Math.max(1, room));
+    const bar = document.querySelector('.bar').offsetHeight, r = run.getBoundingClientRect(), room = r.height - innerHeight + bar;
+    scroll = film.classList.contains('flat') ? 1 : clamp(-(r.top - bar) / Math.max(1, room));
     beats.forEach(b => b.classList.toggle('on', scroll >= +b.dataset.from && scroll < +b.dataset.to));
   }
   let last = 0, raf = 0, seen = true, paused = false, slow = 0, tick = 0;
