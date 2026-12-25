@@ -164,6 +164,77 @@ footer .follow{display:flex;align-items:center;gap:.75rem;color:var(--navy);font
 }
 @media(max-width:24rem){.bar .social{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bubbles span{transition:none}.track{animation:none}.strip{overflow-x:auto}}
+
+/* The tiny town: a pinned 3D scene that plays as you scroll */
+.film{padding:0 0 3.5rem;transition:background-color 1s,color .6s}
+.sheet.light{background:var(--paper);color:var(--navy)}
+.film .run{height:460vh}
+.film .pin{position:sticky;top:3.75rem;height:calc(100vh - 3.75rem);height:calc(100svh - 3.75rem);overflow:hidden;transition:background-color 1s,color .6s;background:var(--paper)}
+.film .pin::before,.veil::before,.veil::after{content:"";position:absolute;inset:0;transition:opacity 1s}
+.film .pin::before{background:linear-gradient(#DCE7FA,#fff 62%)}
+.veil{position:absolute;inset:0;pointer-events:none}
+.veil::before{background:linear-gradient(90deg,#fff 10%,rgba(255,255,255,.94) 34%,rgba(255,255,255,0) 58%)}
+.veil::after{background:linear-gradient(90deg,#14213D 8%,rgba(20,33,61,.93) 32%,rgba(20,33,61,0) 56%);opacity:0}
+.film.night .pin::before,.film.night .veil::before{opacity:0}
+.film.night .veil::after{opacity:1}
+.film canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s}
+.film canvas.on{opacity:1}
+.beats{position:relative;height:100%;pointer-events:none}
+.beat{position:absolute;left:0;top:0;width:min(100%,26rem);height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;opacity:0;visibility:hidden;transform:translateY(1.5rem);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.beat.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s}
+.beat.on a,.beat.on .bubbles{pointer-events:auto}
+.film h1{margin:0;font-size:clamp(2.35rem,5.6vw,4rem)}
+.film h2{font-size:clamp(1.6rem,3.4vw,2.5rem)}
+.film .lead{margin-top:1rem;max-width:34ch}
+.film .beat .btn{margin-top:1.5rem}
+.say{font-weight:800;font-size:clamp(2rem,4.8vw,3.4rem);line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+.scroll{margin-top:1.75rem;font-weight:500;color:var(--soft);display:flex;align-items:center;gap:.6rem}
+.scroll::before{content:"";width:1.15rem;height:1.8rem;border:2px solid currentColor;border-radius:1rem;background:radial-gradient(circle at 50% 50%,currentColor 2.5px,transparent 3px) 50% 0/100% 60% no-repeat;animation:wheel 1.8s ease-in-out infinite}
+@keyframes wheel{50%{background-position:50% 100%}}
+.film .pick{margin:1.25rem 0 0}
+.film .scene{margin-top:1.1rem;min-height:4.8em;max-width:38ch}
+.film .covers{margin:.5rem 0 0;min-height:3.2em;font-size:.95rem;line-height:1.5}
+.film .bubbles span{transition:background-size .22s ease-out,color .3s,border-color .3s}
+.film.light .bubbles span{border-color:var(--navy);color:var(--navy);background-color:rgba(255,255,255,.75)}
+.film.light .covers,.film.light .stats span{color:var(--soft)}
+.film.light .covers b,.film.light .stats b{color:var(--navy)}
+.film.light .stats{border-color:var(--line)}
+.film.light :focus-visible,.film.light .bubbles input:focus-visible+span{outline-color:var(--navy)}
+.film .stats{margin-top:2.5rem}
+.film.night .pin{background:#14213D;color:#fff}
+.film.night .bubbles span{border-color:#fff;color:#fff;background-color:transparent}
+.film.night .bubbles input:checked+span{color:var(--navy);border-color:var(--yellow)}
+.film.night .covers{color:var(--pale)}
+.film.night .covers b{color:#fff}
+.hold{position:absolute;right:1.25rem;bottom:1.25rem;font:inherit;font-size:.95rem;font-weight:700;min-height:2.75rem;padding:.4rem 1rem;border:1.5px solid currentColor;border-radius:.5rem;background:#fff;color:inherit;cursor:pointer;transition:background-color 1s,color .6s}
+.film.night .hold{background:#14213D}
+.tags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tags span{position:absolute;left:0;top:0;padding:.3rem .7rem;border-radius:.4rem;background:var(--navy);color:#fff;font-size:.9rem;font-weight:700;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .3s}
+@media(max-width:59.99rem){
+  .veil::before{background:linear-gradient(#fff 30%,rgba(255,255,255,.9) 46%,rgba(255,255,255,0) 60%)}
+  .veil::after{background:linear-gradient(#14213D 30%,rgba(20,33,61,.85) 44%,rgba(20,33,61,0) 58%)}
+  .beat{justify-content:flex-start;padding-top:1.5rem;width:100%}
+  .film .lead{font-size:1.0625rem;margin-top:.75rem}
+  .film .beat .btn{margin-top:1rem}
+  .scroll{margin-top:1rem}
+  .film .pick{margin-top:.75rem}
+  .film .pick legend{font-size:1rem;margin-bottom:.6rem}
+  .film .bubbles{gap:.4rem}
+  .film .bubbles span{width:4.4rem;height:2.75rem;font-size:.95rem}
+  .film .covers{display:none}
+  .film .scene{margin-top:.75rem;min-height:3.2em;max-width:none;font-size:1rem;line-height:1.5}
+  .hold{bottom:.75rem;right:.75rem}
+}
+@media(max-width:59.99rem) and (max-height:47rem){.film:not(.flat) h2{display:none}}
+/* Still version: reduced motion, no 3D, or a very short window */
+.film.flat .run{height:auto}
+.film.flat .pin{position:relative;top:0;height:auto;padding:2.5rem 0}
+.film.flat .beats{height:auto}
+.film.flat .beat{position:relative;height:auto;opacity:1;visibility:visible;transform:none;padding:0 0 2.5rem}
+.film.flat .beat[data-from=".17"],.film.flat .beat[data-from=".44"],.film.flat .scroll,.film.flat .hold{display:none}
+.film.flat canvas{position:relative;height:22rem}
+@media(min-width:60rem){.film.flat canvas{position:absolute;height:100%}}
+.film.nogl canvas{display:none}
 </style>
 </head>
 <body>
@@ -182,24 +253,50 @@ footer .follow{display:flex;align-items:center;gap:.75rem;color:var(--navy);font
   </div>
 </div>
 
-<header class="sheet" id="top">
-  <div class="wrap">
-    <h1>Find out if you’re ready for your exam, free</h1>
-    <p class="lead">I’m Ragnar, and I tutor the seven SOA exams below. Take a free diagnostic, then we’ll talk through your result in a free consultation.</p>
-    <fieldset class="pick">
-      <legend>Which exam are you taking?</legend>
-      <div class="bubbles">
-        <label><input type="radio" name="pick" value="P"><span>P</span></label>
-        <label><input type="radio" name="pick" value="FM"><span>FM</span></label>
-        <label><input type="radio" name="pick" value="FAM"><span>FAM</span></label>
-        <label><input type="radio" name="pick" value="ASTAM"><span>ASTAM</span></label>
-        <label><input type="radio" name="pick" value="ALTAM"><span>ALTAM</span></label>
-        <label><input type="radio" name="pick" value="SRM"><span>SRM</span></label>
-        <label><input type="radio" name="pick" value="PA"><span>PA</span></label>
+<header class="sheet film light" id="top">
+  <div class="run" id="run">
+    <div class="pin">
+      <canvas id="town" role="img" aria-label="A white paper model town. Small yellow lights rise from it and settle into a bell curve in the sky."></canvas>
+      <div class="veil"></div>
+      <div class="tags" id="tags" aria-hidden="true"></div>
+      <div class="wrap beats">
+        <div class="beat" data-from="-1" data-to=".13">
+          <h1>Find out if you’re ready for your exam, free</h1>
+          <p class="lead">I’m Ragnar, and I tutor the seven SOA exams. Take a free diagnostic, then we’ll talk through your result in a free consultation.</p>
+          <a class="btn" href="#form">Request my free diagnostic</a>
+          <p class="scroll">Scroll to fly over the town</p>
+        </div>
+        <div class="beat" data-from=".17" data-to=".4">
+          <p class="say">Up close, life is random.</p>
+          <p class="lead">A bump, a leak, a broken arm. Nobody can say who is next.</p>
+        </div>
+        <div class="beat" data-from=".44" data-to=".74">
+          <p class="say">From above, a pattern appears.</p>
+          <p class="lead">Collect enough of those moments and they fall into line.</p>
+        </div>
+        <div class="beat" data-from=".79" data-to="2">
+          <h2>That pattern is what your exam tests</h2>
+          <fieldset class="pick">
+            <legend>Pick your exam and watch the town change</legend>
+            <div class="bubbles">
+              <label><input type="radio" name="pick" value="P"><span>P</span></label>
+              <label><input type="radio" name="pick" value="FM"><span>FM</span></label>
+              <label><input type="radio" name="pick" value="FAM"><span>FAM</span></label>
+              <label><input type="radio" name="pick" value="ASTAM"><span>ASTAM</span></label>
+              <label><input type="radio" name="pick" value="ALTAM"><span>ALTAM</span></label>
+              <label><input type="radio" name="pick" value="SRM"><span>SRM</span></label>
+              <label><input type="radio" name="pick" value="PA"><span>PA</span></label>
+            </div>
+          </fieldset>
+          <p class="scene" id="scene" aria-live="polite"></p>
+          <p class="covers" id="covers"></p>
+          <a class="btn" href="#form" id="cta">Request my free diagnostic</a>
+        </div>
       </div>
-    </fieldset>
-    <p class="covers" id="covers" aria-live="polite"></p>
-    <a class="btn" href="#form" id="cta">Request my free diagnostic</a>
+      <button type="button" class="hold" id="hold">Pause</button>
+    </div>
+  </div>
+  <div class="wrap">
     <ul class="stats">
       <li><b>2021</b><span>Tutoring since</span></li>
       <li><b>100+</b><span>Candidates supported</span></li>
@@ -412,5 +509,6 @@ form.addEventListener('submit', async e => {
   btn.disabled = false; btn.textContent = 'Send my request';
 });
 </script>
+<script type="module" src="town.js"></script>
 </body>
 </html>
