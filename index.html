@@ -87,16 +87,67 @@ section+section{padding-top:0}
 .gets li::before{content:"";position:absolute;left:0;top:.42em;width:1.4rem;height:.9rem;border-radius:50%;background:var(--navy)}
 .gets b{display:block}
 
-/* Classes gallery */
+/* Example diagnostic result */
+.gift{display:grid;gap:2.5rem}
+.gift h3{margin-top:1.75rem}
+.gift p{margin-top:.5rem}
+.result{background:#fff;border-radius:.6rem;padding:1.5rem 1.5rem 1.4rem;box-shadow:0 1px 2px rgba(20,33,61,.12),0 18px 44px -12px rgba(20,33,61,.28)}
+.result figcaption{font-weight:700;color:var(--soft)}
+.result p.total{margin-top:.35rem;font-weight:700;font-size:1.35rem;display:flex;align-items:baseline;gap:.5rem}
+.total b{font-size:3.4rem;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.total span{margin-left:auto;font-size:1rem;font-weight:500;color:var(--soft)}
+.result ul{list-style:none;padding:0;margin-top:1.1rem;display:grid;gap:1.15rem}
+.result li{display:grid;grid-template-columns:1fr auto;gap:.45rem .75rem;align-items:center}
+.result em{font-style:normal;font-weight:700;font-size:.95rem;border-radius:.35rem;padding:.1rem .6rem;background:var(--navy);color:#fff}
+.result .weak em{background:var(--yellow);color:var(--navy)}
+.result small{grid-column:1/-1;color:var(--soft);font-size:.95rem;line-height:1.3}
+.balls{grid-column:1/-1;display:grid;grid-template-columns:repeat(14,1fr);gap:.3rem;padding-bottom:.3rem;border-bottom:2px solid var(--pale)}
+.balls i{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 36% 28%,#FFE9AE,#FFC93C 48%,#E9A71B)}
+.balls .miss{background:none;border:2px solid #A9B7D2}
+.result p.first{margin-top:1.15rem;font-weight:700}
+.wait .balls i,.wait em{opacity:0}
+.play .balls i{animation:drop .5s calc(var(--n)*75ms) backwards cubic-bezier(.5,0,.75,.6)}
+.play .balls i::after{content:none}
+@keyframes drop{0%{transform:translateY(-5rem);opacity:0}25%{opacity:1}66%{transform:none;animation-timing-function:ease-out}82%{transform:translateY(-22%);animation-timing-function:ease-in}100%{transform:none}}
+.play em{animation:stamp .3s calc(var(--n)*75ms + .45s) backwards ease-out}
+@keyframes stamp{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:none}}
+
+/* Classes: a question solved by hand */
+section.classes{overflow:clip;padding:3.5rem 0 4rem;background:linear-gradient(#DCE7FA,#fff)}
+section.classes>.wrap:first-child{border:0;padding-top:0}
 .classes .intro{margin-top:.75rem;color:var(--soft)}
-.strip{margin-top:1.75rem;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.track{list-style:none;padding:0;margin:0;display:flex;gap:1rem;width:max-content;animation:slide 110s linear infinite}
-.strip:hover .track,.strip:focus-within .track{animation-play-state:paused}
-@keyframes slide{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.track li{flex:none}
-.track button{display:block;padding:0;border:0;background:var(--navy);border-radius:.6rem;overflow:hidden;cursor:zoom-in;position:relative;font:inherit}
-.track img{display:block;height:clamp(9rem,22vw,14rem);width:auto;aspect-ratio:7/3;object-fit:cover}
-.track .tag{position:absolute;left:.6rem;top:.6rem;background:var(--yellow);color:var(--navy);font-weight:800;font-size:.8rem;border-radius:.35rem;padding:.1rem .5rem}
+.classes h3{margin-top:3.5rem}
+.lesson{margin-top:2rem;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+.tag{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:800;font-size:.85rem;line-height:1.5;border-radius:.35rem;padding:.05rem .55rem}
+.q{font-size:1.1875rem;line-height:1.5;font-weight:500}
+.answers{list-style:none;padding:0;margin-top:1.1rem;display:flex;gap:.5rem;max-width:24rem;justify-content:space-between}
+.answers li{flex:0 1 3.4rem;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.answers span{position:relative;display:grid;place-items:center;height:2.2rem;margin-bottom:.25rem;border:2px solid var(--navy);border-radius:50%;font-weight:700;background:radial-gradient(closest-side,var(--fill,transparent) 99%,transparent) center/0 0 no-repeat rgba(255,255,255,.7);transition:background-size .3s ease-out}
+.answers .maybe,.answers .no{--fill:#B9C6DE;background-size:140% 140%}
+.answers .no{background-size:0 0}
+.answers .no::after{content:"";position:absolute;left:-12%;right:-12%;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:#D2402A;transform:rotate(-24deg)}
+.answers .yes{--fill:var(--yellow);background-size:140% 140%}
+.desk{position:relative;min-width:0}
+.paper{position:relative;aspect-ratio:720/640;background:linear-gradient(#E7EDF8 1px,transparent 1px) 0 0/100% calc(100%/26.667),linear-gradient(90deg,#E7EDF8 1px,transparent 1px) 0 0/calc(100%/30) 100%,#fff;border-radius:.3rem;transform:rotate(-.7deg);box-shadow:0 1px 2px rgba(20,33,61,.14),0 24px 50px -14px rgba(20,33,61,.32)}
+.desk::before{content:"";position:absolute;inset:0 0 auto;aspect-ratio:720/640;background:#fff;border-radius:.3rem;transform:rotate(1.6deg) translate(.4rem,.5rem);box-shadow:0 10px 26px -8px rgba(20,33,61,.25)}
+#ink{display:block;width:100%;height:100%}
+.pencil{position:absolute;left:0;top:0;overflow:visible;transform-origin:0 0;pointer-events:none;will-change:transform;--lift:1}
+.pencil .wood{transform:translate(calc(var(--lift)*-2px),calc(var(--lift)*-16px)) rotate(49deg)}
+.pencil .shade{fill:#14213D;opacity:calc(.26 - var(--lift)*.07);transform:translate(calc(var(--lift)*12px),calc(var(--lift)*12px)) rotate(36deg);filter:blur(5px)}
+.pencil .lead{fill:var(--lead,#14213D)}
+.again{position:relative;display:block;margin:1.4rem 0 0 auto;font:inherit;font-size:.95rem;font-weight:700;min-height:2.75rem;padding:.4rem 1rem;border:1.5px solid var(--navy);border-radius:.5rem;background:#fff;color:inherit;cursor:pointer}
+.again:hover{background:var(--yellow)}
+.steps{list-style:none;padding:0;display:grid;gap:1rem;align-content:start}
+.steps li{position:relative;padding-left:2.4rem;color:var(--soft);line-height:1.5}
+.steps b{display:block;color:var(--navy);font-size:1.125rem;line-height:1.35}
+.steps li::before{content:"";position:absolute;left:0;top:.3em;width:1.5rem;height:1rem;border-radius:50%;border:2px solid var(--navy);background:radial-gradient(closest-side,var(--yellow) 99%,transparent) center/0 0 no-repeat #fff;transition:background-size .3s ease-out}
+.steps .on::before{background-size:150% 150%}
+.ready .steps li{opacity:.38;transition:opacity .5s}
+.ready .steps li.on{opacity:1}
+.shots{list-style:none;padding:0;margin-top:1rem;display:grid;gap:1rem}
+.shots button{display:block;width:100%;padding:0;border:0;background:var(--navy);border-radius:.6rem;overflow:hidden;cursor:zoom-in;position:relative;font:inherit}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:7/3;object-fit:cover;object-position:0 0}
+.shots .tag{position:absolute;right:.6rem;top:.6rem}
 .note{margin-top:1rem;font-size:.9375rem;color:var(--soft)}
 dialog{border:0;padding:0;background:transparent;max-width:min(96vw,80rem);width:100%}
 dialog::backdrop{background:rgba(10,16,32,.88)}
@@ -124,7 +175,9 @@ td small{font-size:1rem;font-weight:400;color:var(--soft)}
 .faq details p{padding:0 0 1.1rem;color:var(--soft)}
 
 /* Form */
-.ask{background:var(--navy);color:#fff;padding:3.5rem 0 4rem}
+.ask{position:relative;scroll-margin-top:-.75rem;background:var(--navy);color:#fff;padding:3.5rem 0 4rem}
+.dusk{display:none}
+.ask .wrap{position:relative}
 .ask .wrap>p{margin-top:.75rem}
 form{margin-top:2rem;display:grid;gap:1.35rem;max-width:40rem}
 .field label,.wants legend{display:block;font-weight:700;margin-bottom:.4rem;padding:0}
@@ -140,6 +193,8 @@ form .btn{justify-self:start}
 #status:empty{display:none}
 #done{margin-top:2rem;background:#fff;color:var(--navy);border-radius:.5rem;padding:1.5rem;max-width:40rem}
 #done p{margin-top:.5rem}
+.sent h2,.sent .wrap>p{display:none}
+.sent #done{margin-top:0}
 [hidden]{display:none!important}
 footer{padding:2rem 0;font-size:.9375rem;color:var(--soft)}
 footer .wrap{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between}
@@ -163,7 +218,7 @@ footer .follow{display:flex;align-items:center;gap:.75rem;color:var(--navy);font
   .bar .mark span{display:none}
 }
 @media(max-width:24rem){.bar .social{display:none}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bubbles span{transition:none}.track{animation:none}.strip{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bubbles span{transition:none}}
 
 /* The tiny town: a pinned 3D scene that plays as you scroll */
 /* New Year promotion: the yellow bar slides out under the menu once the town has scrolled away,
@@ -253,6 +308,24 @@ td s{color:var(--soft);font-weight:500;margin-right:.3rem;text-decoration-thickn
 .film.flat canvas{position:relative;height:22rem}
 @media(min-width:60rem){.film.flat canvas{position:absolute;height:100%}}
 .film.nogl canvas{display:none}
+
+/* The same town at night, behind the form */
+.town .dusk{display:block;position:absolute;inset:0;overflow:clip}
+.town .dusk canvas{display:block;position:sticky;top:var(--bar);width:100%;height:calc(100vh - var(--bar));height:calc(100svh - var(--bar))}
+.town .dusk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#14213D 40%,rgba(20,33,61,.8) 56%,rgba(20,33,61,0) 72%)}
+.ask.town{min-height:calc(100vh - var(--bar))}
+@media(max-width:59.99rem){
+  .ask.town{padding-bottom:25rem}
+  .town .dusk{top:auto;height:27rem}
+  .town .dusk canvas{position:static;height:100%}
+  .town .dusk::after{background:linear-gradient(#14213D,rgba(20,33,61,0) 22%)}
+}
+@media(min-width:60rem){
+  .gift{grid-template-columns:1fr 26rem;gap:4rem;align-items:center}
+  .lesson{grid-template-columns:21.5rem minmax(0,1fr);grid-template-rows:auto 1fr;gap:1.75rem 3.5rem}
+  .desk{grid-column:2;grid-row:1/3}
+}
+@media(min-width:44rem){.shots{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -346,16 +419,24 @@ promoTick();
 <main>
 <section>
   <div class="wrap">
-    <h2>What you get for free</h2>
-    <div class="two">
+    <div class="gift">
       <div>
+        <h2>What you get for free</h2>
         <h3>A diagnostic for your exam</h3>
         <p>Exam-style questions that show which topics you have and which ones still need work.</p>
-      </div>
-      <div>
         <h3>A consultation with me</h3>
         <p>We go through your result, your exam date and what to study next. You can stop there if that’s all you need.</p>
       </div>
+      <figure class="result" id="result">
+        <figcaption>Example result, Exam P</figcaption>
+        <p class="total"><b id="score">20</b> of 30 <span>Target 21</span></p>
+        <ul>
+          <li data-right="7" data-all="8"><b>General probability</b><em>Ready</em><div class="balls" aria-hidden="true"></div><small>7 of 8 right</small></li>
+          <li data-right="10" data-all="14"><b>Univariate random variables</b><em>Ready</em><div class="balls" aria-hidden="true"></div><small>10 of 14 right</small></li>
+          <li data-right="3" data-all="8" class="weak"><b>Multivariate random variables</b><em>Needs work</em><div class="balls" aria-hidden="true"></div><small>3 of 8 right</small></li>
+        </ul>
+        <p class="first">Start with multivariate random variables.</p>
+      </figure>
     </div>
   </div>
 </section>
@@ -371,10 +452,37 @@ promoTick();
 <section id="classes" class="classes">
   <div class="wrap">
     <h2>Inside my classes</h2>
-    <p class="intro">Real sessions with my students: live practice questions and interactive learning, worked through together.</p>
-  </div>
-  <div class="strip" aria-label="Photos from my classes"><ul class="track" id="track"><li data-exam="P" data-i="0"><button type="button" aria-label="View Exam P class photo"><img src="img/class-002.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="FM" data-i="1"><button type="button" aria-label="View Exam FM class photo"><img src="img/class-012.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="ASTAM" data-i="2"><button type="button" aria-label="View Exam ASTAM class photo"><img src="img/class-001.jpg" alt="Online Exam ASTAM class, faces and names blurred" width="1400" height="600"><span class="tag">ASTAM</span></button></li><li data-exam="PA" data-i="3"><button type="button" aria-label="View Exam PA class photo"><img src="img/class-014.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="FM" data-i="4"><button type="button" aria-label="View Exam FM class photo"><img src="img/class-015.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="P" data-i="5"><button type="button" aria-label="View Exam P class photo"><img src="img/class-011.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="ASTAM" data-i="6"><button type="button" aria-label="View Exam ASTAM class photo"><img src="img/class-006j.jpg" alt="Online Exam ASTAM class, faces and names blurred" width="1400" height="600"><span class="tag">ASTAM</span></button></li><li data-exam="PA" data-i="7"><button type="button" aria-label="View Exam PA class photo"><img src="img/class-016.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="8"><button type="button" aria-label="View Exam P class photo"><img src="img/class-003.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="FM" data-i="9"><button type="button" aria-label="View Exam FM class photo"><img src="img/class-005.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="PA" data-i="10"><button type="button" aria-label="View Exam PA class photo"><img src="img/class-008.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="11"><button type="button" aria-label="View Exam P class photo"><img src="img/class-013.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="FM" data-i="12"><button type="button" aria-label="View Exam FM class photo"><img src="img/class-009j.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="PA" data-i="13"><button type="button" aria-label="View Exam PA class photo"><img src="img/class-010.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="14"><button type="button" aria-label="View Exam P class photo"><img src="img/class-017.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="PA" data-i="15"><button type="button" aria-label="View Exam PA class photo"><img src="img/class-004.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="16"><button type="button" aria-label="View Exam P class photo"><img src="img/class-009.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="PA" data-i="17"><button type="button" aria-label="View Exam PA class photo"><img src="img/class-008j.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="18"><button type="button" aria-label="View Exam P class photo"><img src="img/class-007.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="P" data-i="0" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-002.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="FM" data-i="1" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam FM class photo"><img src="img/class-012.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="ASTAM" data-i="2" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam ASTAM class photo"><img src="img/class-001.jpg" alt="Online Exam ASTAM class, faces and names blurred" width="1400" height="600"><span class="tag">ASTAM</span></button></li><li data-exam="PA" data-i="3" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam PA class photo"><img src="img/class-014.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="FM" data-i="4" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam FM class photo"><img src="img/class-015.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="P" data-i="5" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-011.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="ASTAM" data-i="6" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam ASTAM class photo"><img src="img/class-006j.jpg" alt="Online Exam ASTAM class, faces and names blurred" width="1400" height="600"><span class="tag">ASTAM</span></button></li><li data-exam="PA" data-i="7" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam PA class photo"><img src="img/class-016.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="8" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-003.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="FM" data-i="9" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam FM class photo"><img src="img/class-005.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="PA" data-i="10" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam PA class photo"><img src="img/class-008.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="11" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-013.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="FM" data-i="12" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam FM class photo"><img src="img/class-009j.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li><li data-exam="PA" data-i="13" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam PA class photo"><img src="img/class-010.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="14" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-017.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="PA" data-i="15" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam PA class photo"><img src="img/class-004.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="16" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-009.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li><li data-exam="PA" data-i="17" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam PA class photo"><img src="img/class-008j.jpg" alt="Online Exam PA class, faces and names blurred" width="1400" height="600"><span class="tag">PA</span></button></li><li data-exam="P" data-i="18" aria-hidden="true"><button type="button" tabindex="-1" aria-label="View Exam P class photo"><img src="img/class-007.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li></ul></div>
-  <div class="wrap">
+    <p class="intro">We take one exam question and work through it together, including the step that usually goes wrong.</p>
+    <div class="lesson" id="lesson">
+      <div class="ask1">
+        <p class="q"><span class="tag">P</span> Losses are uniformly distributed between 0 and 1,000. An insurance policy has a deductible of 250 per loss. Calculate the expected payment per loss.</p>
+        <ul class="answers" aria-label="Answers">
+          <li><span data-a="A">A</span>188</li><li><span data-a="B">B</span>250</li><li><span data-a="C">C</span>281</li><li><span data-a="D">D</span>375</li><li><span data-a="E">E</span>500</li>
+        </ul>
+      </div>
+      <div class="desk">
+        <div class="paper" id="paper">
+          <canvas id="ink" role="img" aria-label="Handwritten solution. First try: 500 minus 250 equals 250, crossed out, because a loss of 100 pays 0, not minus 150. Then a graph of payment against loss: zero up to 250, then a straight line up to 750. The area under it is 750 times 750 divided by 2. Divided by 1,000, the answer is 281.25."></canvas>
+          <svg id="pencil" class="pencil" width="1" height="1" aria-hidden="true">
+            <path class="shade" d="M0 0 34-9H226Q236-9 236 0T226 9H34Z"/>
+            <g class="wood"><path d="M34-11H206V11H34Z" fill="#FFC93C"/><path d="M34-11H206V-4H34Z" fill="#FFDD85"/><path d="M34 4H206V11H34Z" fill="#E5A81C"/><path d="M0 0 34-11Q39-7 34-4 39 0 34 4 39 7 34 11Z" fill="#F3DFC6"/><path class="lead" d="M0 0 12-3.9Q13.500 0 12 3.900Z"/><path d="M206-11H222V11H206Z" fill="#B9C6DE"/><path d="M222-11H232Q240-11 240 0T232 11H222Z" fill="#14213D"/></g>
+          </svg>
+        </div>
+        <button type="button" class="again" id="again">Pause</button>
+      </div>
+      <ol class="steps">
+        <li><b>The first try looks right.</b> Take the average loss, then subtract the deductible.</li>
+        <li><b>Then we find the step that went wrong.</b> A loss of 100 pays 0. This answer counted it as −150.</li>
+        <li><b>We draw what the policy really pays.</b> Nothing up to 250, then a dollar for every extra dollar.</li>
+        <li><b>Now it’s only the area of a triangle.</b> Spread that area over the 1,000 possible losses and you have it.</li>
+      </ol>
+    </div>
+    <h3>From real sessions</h3>
+    <ul class="shots" id="track" aria-label="Photos from my classes">
+      <li data-exam="P" data-i="0"><button type="button" aria-label="View Exam P class photo"><img src="img/class-011.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li>
+      <li data-exam="FM" data-i="1"><button type="button" aria-label="View Exam FM class photo"><img src="img/class-015.jpg" alt="Online Exam FM class, faces and names blurred" width="1400" height="600"><span class="tag">FM</span></button></li>
+      <li data-exam="P" data-i="2"><button type="button" aria-label="View Exam P class photo"><img src="img/class-002.jpg" alt="Online Exam P class, faces and names blurred" width="1400" height="600"><span class="tag">P</span></button></li>
+    </ul>
     <p class="note">Faces and names are blurred to protect my students’ privacy.</p>
   </div>
 </section>
@@ -424,6 +532,7 @@ promoTick();
 </main>
 
 <div class="ask" id="form">
+  <div class="dusk" id="dusk" aria-hidden="true"></div>
   <div class="wrap">
     <h2>Request your free diagnostic</h2>
     <p>Fill this in and I’ll reply by email.</p>
@@ -510,8 +619,19 @@ function setCta(v){
 picks.forEach(p => p.addEventListener('change', () => { exam.value = p.value; setCta(p.value); }));
 exam.addEventListener('change', () => { picks.forEach(p => p.checked = p.value === exam.value); setCta(exam.value); });
 
-/* Photo strip viewer */
-const items = [...document.querySelectorAll('#track li:not([aria-hidden])')];
+/* Example result: one ball per question drops in, and the score counts the right ones */
+{ const card = $('result'), score = $('score'), rows = [...card.querySelectorAll('li')], balls = [];
+  rows.forEach(li => { const box = li.querySelector('.balls'), right = +li.dataset.right;
+    for (let i = 0; i < +li.dataset.all; i++) { const s = box.appendChild(document.createElement('i')); if (i >= right) s.className = 'miss'; s.style.setProperty('--n', balls.length); balls.push(i < right); }
+    li.style.setProperty('--n', balls.length); });
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    card.classList.add('wait'); score.textContent = 0;
+    new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); card.classList.replace('wait', 'play');
+      balls.forEach((ok, i) => ok && setTimeout(() => score.textContent = +score.textContent + 1, 420 + i * 75)); }, {threshold: .6}).observe(card);
+  } }
+
+/* Class photo viewer */
+const items = [...document.querySelectorAll('#track li')];
 const viewer = $('viewer');
 let cur = 0;
 function open(i){
@@ -543,7 +663,7 @@ form.addEventListener('submit', async e => {
     });
     const j = await r.json();
     if (!r.ok || !j.success) throw new Error(j.message);
-    form.hidden = true; $('done').hidden = false; $('done').focus();
+    form.hidden = true; $('done').hidden = false; $('form').classList.add('sent'); dispatchEvent(new Event('sent')); $('done').focus({preventScroll: true}); $('form').scrollIntoView();
   } catch (err) {
     console.error('Form not sent:', err.message);
     $('status').textContent = 'Your request wasn’t sent. Wait a minute, then press “Send my request” again.';
@@ -551,6 +671,7 @@ form.addEventListener('submit', async e => {
   btn.disabled = false; btn.textContent = 'Send my request';
 });
 </script>
+<script type="module" src="lesson.js"></script>
 <script type="module" src="town.js"></script>
 </body>
 </html>

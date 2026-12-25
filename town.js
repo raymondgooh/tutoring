@@ -1,7 +1,8 @@
 /* The tiny town. One 3D scene, drawn live with three.js (lib/, MIT licence).
    Scroll moves the camera from street level to above the town while yellow
    lights, one per random event, gather into a bell curve. Picking an exam
-   makes the same town act out that exam's main idea. */
+   makes the same town act out that exam's main idea. At the end of the page
+   the same town returns at night behind the form, and lights up as it is filled in. */
 import * as T from './lib/three.module.min.js';
 
 const $ = id => document.getElementById(id);
@@ -244,10 +245,10 @@ function start() {
   const spark = Array.from({length: SPARKS}, (_, k) => { const y = 1 - 2 * (k + .5) / SPARKS, r = Math.sqrt(1 - y * y), a = k * 2.39996; return [Math.cos(a) * r, y, Math.sin(a) * r]; });
   for (let i = 0; i < BURSTS * SPARKS; i++) fire.setColorAt(i, col(i % SPARKS % 4 ? 0xFFC02E : NAVY));
   function fireworks() {
-    const on = Date.now() < (window.promoEnds || 0) ? (mode === 'FAM' ? 1 : mode === 'P' ? 1 - smooth(.2, .3, p) : 0) : 0; fire.visible = on > 0; if (!on) return;
+    const on = mode === 'FORM' ? (sent ? 1 : 0) : Date.now() < (window.promoEnds || 0) ? (mode === 'FAM' ? 1 : mode === 'P' ? 1 - smooth(.2, .3, p) : 0) : 0; fire.visible = on > 0; if (!on) return;
     for (let b = 0; b < BURSTS; b++) {
       const q = clock / 3.6 + b / BURSTS, turn = Math.floor(q), f = q - turn, R = n => { const v = Math.sin((turn * 7.3 + b * 3.1 + n) * 127.1) * 43758.5; return v - Math.floor(v); };
-      const night = mode === 'FAM', X = night ? mix(-14, 18, R(1)) : mix(1, 13, R(1)), Y = night ? mix(22, 25, R(2)) : mix(5.2, 6.8, R(2)), Z = night ? -6 : mix(3, 10, R(3)), big = night ? 1.5 : .62, up = clamp(f / .28), out = clamp((f - .28) / .72);
+      const night = mode !== 'P', X = night ? mix(-14, 18, R(1)) : mix(1, 13, R(1)), Y = night ? mix(22, 25, R(2)) : mix(5.2, 6.8, R(2)), Z = night ? -6 : mix(3, 10, R(3)), big = night ? 1.5 : .62, up = clamp(f / .28), out = clamp((f - .28) / .72);
       for (let k = 0; k < SPARKS; k++) {
         const d = spark[k], w = out ? (1 - (1 - out) ** 3) * mix(2.4, 3.4, R(4)) * (night ? 1.1 : .5) : 0, size = big * (out ? .13 * (1 - out ** 2) : k < 3 ? .11 : 0) * on;
         put(fire, b * SPARKS + k, X + d[0] * w, out ? Y + d[1] * w - out * out * (night ? 1.6 : .7) : mix(1, Y, 1 - (1 - up) ** 2) - k * .35, Z + d[2] * w, 0, Math.max(size, .0001));
@@ -264,29 +265,31 @@ function start() {
   /* ---------- cameras: position, look-at ---------- */
   const V = (x, y, z) => new T.Vector3(x, y, z);
   const PATH = [[0, V(15, 7.5, 27), V(3, 1.6, 9)], [.2, V(7, 3.4, 25.5), V(1, 2.6, 8)], [.45, V(-13, 17, 31), V(0, 5, 1)], [.78, V(-1.6, 21, 58), V(-1.6, 10.6, 0)], [1, V(-1.6, 20, 57), V(-1.6, 10.6, 0)]];
-  const SHOT = {P: PATH[4].slice(1), FM: [V(-18, 15, 51), V(-1.5, 6, 0)], FAM: [V(-2.4, 17, 58), V(-2.4, 9.8, 0)], ASTAM: [V(9, 13, 54), V(-2, 8, 0)], ALTAM: [V(-5, 28, 44), V(-1.5, 2.5, 6)], SRM: [V(-14, 13, 53), V(-1.5, 5, 0)], PA: [V(-18, 40, 49), V(-1.5, 1, 0)]};
+  const SHOT = {P: PATH[4].slice(1), FM: [V(-18, 15, 51), V(-1.5, 6, 0)], FAM: [V(-2.4, 17, 58), V(-2.4, 9.8, 0)], ASTAM: [V(9, 13, 54), V(-2, 8, 0)], ALTAM: [V(-5, 28, 44), V(-1.5, 2.5, 6)], SRM: [V(-14, 13, 53), V(-1.5, 5, 0)], PA: [V(-18, 40, 49), V(-1.5, 1, 0)], FORM: [V(-7, 18.6, 59), V(0, 11.4, 0)]};
   const eye = PATH[0][1].clone(), look = PATH[0][2].clone(), wantE = V(0, 0, 0), wantL = V(0, 0, 0), tmp = V(0, 0, 0);
 
   /* ---------- state ---------- */
   let clock = 0, scroll = 0, p = 0, mode = 'P', since = 0, W = 0, H = 0, mx = 0, my = 0, sx = 0, sy = 0, dark = 0, flash = 0, nextFlash = 2;
+  let away = false, sent = false, filled = .12, fill = 0;      /* away: the town is behind the form */
   const o = new T.Object3D(), shade = col(0xffffff), DAY = [col(0xffffff), col(0xdbe4f4), 2.15, col(0xfffaf2), 2.35], DUSK = [col(0x5E78B8), col(0x1B2A4E), 1.5, col(0x9DB6FF), .75];
   const put = (m, i, x, y, z, a, sx, sy = sx, sz = sx) => { o.position.set(x, y, z); o.rotation.y = a; o.scale.set(sx, sy, sz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); };
 
   function step(dt) {
     clock += dt; since += dt;
     p += (scroll - p) * (1 - Math.exp(-dt * 7));
-    const wantMode = p > .76 ? exam || 'P' : 'P';
-    if (wantMode !== mode) { mode = wantMode; since = 0; film.classList.toggle('night', mode === 'FAM' || mode === 'ASTAM'); }
+    const wantMode = away ? 'FORM' : p > .76 ? exam || 'P' : 'P';
+    if (wantMode !== mode) { mode = wantMode; since = 0; if (!away) film.classList.toggle('night', mode === 'FAM' || mode === 'ASTAM'); }
     const k = 1 - Math.exp(-dt * 3), kq = 1 - Math.exp(-dt * 6), is = m => mode === m, story = is('P');
 
     /* light */
-    dark += ((is('FAM') ? 1 : is('ASTAM') ? .8 : 0) - dark) * k; night.value = dark;
+    fill += ((sent ? 1 : filled) - fill) * (1 - Math.exp(-dt * 1.6));
+    dark += ((is('FAM') || is('FORM') ? 1 : is('ASTAM') ? .8 : 0) - dark) * k; night.value = dark;
     if (is('ASTAM') && since > nextFlash) { flash = 1; nextFlash = since + 4.5 + (clock * 7 % 3); } if (!is('ASTAM')) nextFlash = 2; flash *= Math.exp(-dt * 3.2);
     sky.color.lerpColors(DAY[0], DUSK[0], dark); sky.groundColor.lerpColors(DAY[1], DUSK[1], dark); sky.intensity = mix(DAY[2], DUSK[2], dark) + flash * .8;
     sun.color.lerpColors(DAY[3], DUSK[3], dark); sun.intensity = mix(DAY[4], DUSK[4], dark) + flash * .8;
     table.material.opacity = mix(.13, .4, dark);
     const age = clamp((since - 1.8) / 11) * 60 + 40, cycleFAM = since > 18; if (is('FAM') && cycleFAM) since = 1.2;
-    lit.value += ((is('FAM') ? (since < 1.8 ? 1 : survive(age)) : is('ASTAM') ? .45 : .1) - lit.value) * kq;
+    lit.value += ((is('FAM') ? (since < 1.8 ? 1 : survive(age)) : is('ASTAM') ? .45 : is('FORM') ? .05 + fill * .75 : .1) - lit.value) * kq;
 
     /* blocks: PA splits the town in two, then each half in two */
     const cut1 = is('PA') ? smooth(.8, 2.2, since) : 0, cut2 = is('PA') ? smooth(3, 4.4, since) : 0;
@@ -348,6 +351,9 @@ function start() {
         if (f < .03 && gather === 0) { l.x = l.ox; l.y = l.oy; l.z = l.oz; }
       } else if (is('FAM')) {
         const a = alive[i]; x = a ? a[0] : l.ox; z = 0; const on = a && 40 + a[2] * 2 <= age && since > 1.8; y = on ? a[1] : l.oy; if (!on) { x = l.ox; z = l.oz; } r = on ? .36 : .001; speed = 3.2;
+      } else if (is('FORM')) {
+        /* the bell curve fills from the bottom up as the form is filled in */
+        const on = (l.slot[3] + .5) / bellH[l.slot[2]] < fill; x = on ? l.slot[0] : l.ox; y = on ? l.slot[1] : l.oy; z = on ? 0 : l.oz; r = on ? .36 : .001; speed = 1.6 + l.late * 1.6;
       } else if (is('ASTAM')) {
         const f = ((since - 1.4 - l.ph * 2.4) / 9), n = f < 0 ? 0 : smooth(0, .09, f % 1) * (1 - smooth(.93, 1, f % 1)), c = L[(i + 37 * Math.floor(Math.max(0, f))) % N].claim;
         const b = l.b; x = b.t.x + b.x + (i >= NB ? .5 : 0); z = b.t.z + b.z + (i >= NB ? .4 : 0); y = b.top + .4 + c * n; r = (.16 + .2 * Math.sqrt(c)) * n; s = n > .02 ? 1 : 0; speed = 9;
@@ -362,10 +368,10 @@ function start() {
       const foot = l.b.top; put(stems, i, l.x, foot, l.z, 0, s && l.r > .03 ? 1 : 0, Math.max(.001, l.y - foot), s && l.r > .03 ? 1 : 0);
     });
     lights.instanceMatrix.needsUpdate = lights.instanceColor.needsUpdate = stems.instanceMatrix.needsUpdate = true;
-    lightMat.emissive.copy(yellow); lightMat.emissiveIntensity = is('ALTAM') || is('SRM') ? 0 : mix(.12, .55, dark);
+    lightMat.emissive.copy(yellow); lightMat.emissiveIntensity = is('ALTAM') || is('SRM') ? 0 : mix(.12, is('FORM') ? .9 : .55, dark);
 
-    const drawn = story ? smooth(.8, .97, p) * (since < 1 ? 0 : smooth(1, 2.6, since + (p < .97 ? 9 : 0))) : 0;
-    outline.visible = drawn > 0; outline.geometry.setDrawRange(0, Math.floor(outlineN * drawn / 48) * 48);
+    const drawn = story ? smooth(.8, .97, p) * (since < 1 ? 0 : smooth(1, 2.6, since + (p < .97 ? 9 : 0))) : is('FORM') ? smooth(.9, 1, fill) : 0;
+    outline.material.color.copy(is('FORM') ? white : navy); outline.visible = drawn > 0; outline.geometry.setDrawRange(0, Math.floor(outlineN * drawn / 48) * 48);
     sheetMat.opacity += ((is('SRM') ? .62 * smooth(1.2, 2.4, since) : 0) - sheetMat.opacity) * kq; sheet.visible = sheetMat.opacity > .01;
 
     /* camera */
@@ -374,7 +380,7 @@ function start() {
     if (!story) { wantE.copy(SHOT[mode][0]); wantL.copy(SHOT[mode][1]); }
     const ck = story && since > 2.5 ? 1 : 1 - Math.exp(-dt * 2.2); eye.lerp(wantE, ck); look.lerp(wantL, ck);
     sx += (mx - sx) * kq; sy += (my - sy) * kq;
-    tmp.copy(eye).sub(look); const far = Math.max(1, phone.matches ? .95 * H / W : 1.65 * H / W);
+    tmp.copy(eye).sub(look); const far = away ? (phone.matches ? 1.04 * H / W : Math.max(1.3, 2.3 * H / W)) : Math.max(1, phone.matches ? .95 * H / W : 1.65 * H / W);
     tmp.multiplyScalar(mix(1, far, smooth(.1, .5, p))); tmp.applyAxisAngle(o.up, -sx * .16 + Math.sin(clock * .12) * .05); tmp.y += sy * 1.6;
     camera.position.copy(look).add(tmp); camera.lookAt(look); aim();
     label(); fireworks();
@@ -404,7 +410,7 @@ function start() {
   }
   /* leave room for the words: left on wide screens, top on phones */
   function aim() {
-    if (phone.matches) camera.setViewOffset(W, H, 0, film.classList.contains('flat') ? 0 : -H * mix(.2, .29, smooth(.6, .8, p)), W, H); else camera.setViewOffset(W, H, -W * .2, 0, W, H);
+    if (away) camera.setViewOffset(W, H, phone.matches ? 0 : -W * .27, 0, W, H); else if (phone.matches) camera.setViewOffset(W, H, 0, film.classList.contains('flat') ? 0 : -H * mix(.2, .29, smooth(.6, .8, p)), W, H); else camera.setViewOffset(W, H, -W * .2, 0, W, H);
   }
   const beats = [...document.querySelectorAll('.beat')];
   function read() {
@@ -424,7 +430,7 @@ function start() {
   function wake() { if (!raf && seen && !paused && !still) raf = requestAnimationFrame(frame); }
   function settle(sec = 12) { p = scroll; for (let k = 0; k < sec * 20; k++) step(.05); draw(); }
 
-  const choose = v => { if (!CAPTION[v] && v !== '') return; exam = v; since = mode === v ? 0 : since; describe(); if (still || paused) settle(); };
+  const choose = v => { if (!CAPTION[v] && v !== '') return; exam = v; since = mode === v ? 0 : since; describe(); if ((still || paused) && !away) settle(); };
   picks.forEach(q => q.addEventListener('change', () => choose(q.value)));
   $('exam').addEventListener('change', e => choose(e.target.value));
   addEventListener('scroll', () => { read(); wake(); }, {passive: true});
@@ -433,9 +439,29 @@ function start() {
   const fit = new ResizeObserver(() => { size(); read(); if (still) settle(); else draw(); }); fit.observe(canvas);
   const view = new IntersectionObserver(([e]) => { seen = e.isIntersecting; last = performance.now(); wake(); }); view.observe(canvas);
   if (innerHeight < 480 && !phone.matches) film.classList.add('flat');
+
+  /* ---------- the form at the end: the same canvas moves there and back ---------- */
+  const ask = $('form'), dusk = $('dusk'), form = $('request'), home = canvas.parentNode, spot = canvas.nextSibling;
+  function count() {
+    const e = form.elements; filled = .12 + (e.name.value.trim() ? .26 : 0) + (e.email.value && e.email.validity.valid ? .26 : 0) + (e.exam.value ? .26 : 0) + (e.exam_month.value.trim() ? .05 : 0) + (e.message.value.trim() ? .05 : 0);
+    if ((still || paused) && away) settle();
+  }
+  function place(there) {
+    if (there === away) return; away = there; count();
+    if (away) dusk.prepend(canvas); else home.insertBefore(canvas, spot);
+    dark = away ? 1 : 0; fill = 0; mode = ''; if (!away) film.classList.remove('night');
+    size(); read(); p = scroll; const [a, b] = away ? SHOT.FORM : SHOT.P; eye.copy(a); look.copy(b);
+    if (still || paused) settle(); else { step(.016); draw(); }
+    last = performance.now(); wake();
+  }
+  ask.classList.add('town'); 
+  form.addEventListener('input', count); form.addEventListener('change', count);
+  addEventListener('sent', () => { sent = true; if ((still || paused) && away) settle(); });
+  ask.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } });
+  new IntersectionObserver(([e]) => place(e.isIntersecting && run.getBoundingClientRect().bottom < 0), {rootMargin: '200px 0px'}).observe(ask);
   size(); read(); p = scroll; if (still) settle(); else { step(.016); draw(); } canvas.classList.add('on'); wake();
 
   /* used to check single frames without playing the film */
-  window.town = {stop() { paused = true; cancelAnimationFrame(raf); raf = 0; }, at(s, e, sec) { scroll = s; if (e !== undefined) choose2(e); p = s; for (let k = 0; k < sec * 20; k++) step(.05); draw(); }};
+  window.town = {place, stop() { paused = true; cancelAnimationFrame(raf); raf = 0; }, at(s, e, sec) { scroll = s; if (e !== undefined) choose2(e); p = s; for (let k = 0; k < sec * 20; k++) step(.05); draw(); }};
   function choose2(e) { exam = e; describe(); }
 }
